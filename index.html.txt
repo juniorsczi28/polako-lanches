@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Polako Lanches PRO</title>
+<style>
+:root{
+  --cor-principal: #E53935; /* vermelho */
+  --cor-secundaria: #FFD700; /* amarelo forte */
+  --fundo-site: url('https://images.unsplash.com/photo-1600891964599-f61ba0e24092') no-repeat center center/cover;
+  --texto: #333;
+}
+body{
+  margin:0;
+  font-family: Arial,sans-serif;
+  background: var(--fundo-site);
+  color: var(--texto);
+}
+header{
+  background-color: var(--cor-principal);
+  color:white;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  flex-wrap:wrap;
+}
+header h1{
+  margin:0;
+  cursor:pointer;
+  color: var(--cor-secundaria);
+  text-shadow:2px 2px 3px #E53935;
+}
+nav a{
+  color:white;
+  text-decoration:none;
+  margin-left:20px;
+  font-weight:bold;
+}
+nav a:hover{opacity:0.8;}
+section{padding:20px; max-width:1200px; margin:auto; background: rgba(255,255,255,0.85); border-radius:12px; margin-bottom:20px;}
+h2,h3,h4{margin:5px 0;}
+button{
+  padding:8px 12px;
+  background-color: var(--cor-principal);
+  color:white;
+  border:none;
+  border-radius:5px;
+  cursor:pointer;
+}
+button:hover{background-color: darkred;}
+input,textarea,select{padding:5px;margin:3px 0;width:100%;border-radius:5px;border:1px solid #ccc;}
+.flex-row{display:flex; gap:10px; flex-wrap:wrap;}
+.flex-row>div{flex:1;}
+.item, .combo-item{background:white; border-radius:10px; padding:15px; margin-bottom:15px; box-shadow:0 3px 8px rgba(0,0,0,0.2);}
+.item img, .combo-item img{width:100%; height:200px; object-fit:cover; border-radius:8px;}
+.admin-section{background:#fff8e1; padding:20px; border-radius:10px; margin-bottom:20px;}
+#carrinho{position:fixed; right:20px; bottom:20px;width:350px; max-height:80vh;background:white; border-radius:12px; box-shadow:0 4px 15px rgba(0,0,0,0.25); overflow-y:auto; z-index:1000; display:none; flex-direction:column;}
+#carrinho header{background-color:var(--cor-principal); color:white; padding:12px; font-weight:bold; text-align:center; border-radius:12px 12px 0 0;}
+#carrinho .itens-carrinho{padding:10px; flex-grow:1;}
+#carrinho .item-carrinho{display:flex; align-items:center; justify-content:space-between; margin-bottom:10px;}
+#carrinho .item-carrinho img{width:50px;height:50px;object-fit:cover;border-radius:8px;margin-right:8px;}
+#carrinho .item-carrinho-details{flex-grow:1; display:flex; flex-direction:column;}
+#carrinho .item-carrinho-controls{display:flex; align-items:center; gap:5px;}
+#carrinho .item-carrinho-controls button{padding:4px 8px;}
+#carrinho footer{padding:10px; text-align:center; border-top:1px solid #ddd;}
+#carrinho footer button{padding:10px 15px;}
+.drag-handle{cursor:move; margin-right:10px;}
+@media(max-width:1024px){ .item{width:calc(50% - 20px);} #carrinho{width:90%; right:5%;} }
+@media(max-width:600px){ .item{width:100%;} header{flex-direction:column;} nav{margin-top:10px;} }
+</style>
+</head>
+<body>
+
+<header>
+<h1>Polako Lanches</h1>
+<nav>
+<a href="#cardapio-section">Cardápio</a>
+<a href="#promocoes-section">Combos</a>
+<a href="#carrinho" onclick="toggleCarrinho()">Carrinho 🛒</a>
+<a href="#admin-login" onclick="toggleAdminLogin()">Admin</a>
+</nav>
+</header>
+
+<!-- CLIENTE -->
+<section id="cardapio-section">
+<h2>Cardápio de Espetinhos</h2>
+<div id="cardapio" class="flex-row"></div>
+</section>
+
+<section id="promocoes-section">
+<h2>Combos e Promoções</h2>
+<div id="combos" class="flex-row"></div>
+</section>
+
+<div id="carrinho">
+<header>Carrinho 🛒</header>
+<div class="itens-carrinho"></div>
+<footer>
+<div>Total: R$ <span id="total">0.00</span></div>
+<button onclick="enviarPedido()">Enviar Pedido 📲</button>
+</footer>
+</div>
+
+<!-- ADMIN LOGIN -->
+<section id="admin-login" style="display:none;">
+<h2>Login do Administrador</h2>
+<div class="admin-section">
+<label>Senha:</label>
+<input type="password" id="admin-pass">
+<button onclick="loginAdmin()">Entrar</button>
+</div>
+</section>
+
+<!-- ADMIN -->
+<section id="admin-section" style="display:none;">
+<h2>Área do Administrador PRO</h2>
+
+<div class="admin-section">
+<h3>Personalização da Plataforma</h3>
+<label>Cor Principal:</label><input type="color" id="cor-principal" onchange="atualizarCores()">
+<label>Cor Secundária:</label><input type="color" id="cor-secundaria" onchange="atualizarCores()">
+<label>Imagem de Fundo:</label><input type="text" id="fundo-site" onchange="atualizarCores()">
+<input type="file" id="fundo-upload" onchange="uploadFundo(event)">
+</div>
+
+<div class="admin-section">
+<h3>Adicionar Item ao Cardápio</h3>
+<input type="text" id="item-nome" placeholder="Nome do item">
+<input type="text" id="item-descricao" placeholder="Descrição">
+<input type="number" id="item-preco" placeholder="Preço">
+<input type="file" id="item-img-upload" onchange="uploadItemImg(event)">
+<button onclick="adicionarItem()">Adicionar Item</button>
+</div>
+
+<div class="admin-section">
+<h3>Adicionar Combo/Promoção</h3>
+<input type="text" id="combo-nome" placeholder="Nome do combo">
+<input type="text" id="combo-descricao" placeholder="Descrição">
+<input type="number" id="combo-preco" placeholder="Preço">
+<input type="file" id="combo-img-upload" onchange="uploadComboImg(event)">
+<button onclick="adicionarCombo()">Adicionar Combo</button>
+</div>
+
+<div class="admin-section">
+<h3>Cardápio Atual (arraste para reordenar)</h3>
+<div id="cardapio-list" class="flex-row"></div>
+</div>
+
+<div class="admin-section">
+<h3>Combos Atuais (arraste para reordenar)</h3>
+<div id="combo-list" class="flex-row"></div>
+</div>
+
+<div class="admin-section">
+<button onclick="exportarPDF()">Exportar Cardápio/Combos em PDF</button>
+</div>
+
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+// WhatsApp contato
+const telefone = "5542998487327"; // Polako Lanches
+
+// Dados iniciais
+let cardapio = JSON.parse(localStorage.getItem('cardapio')) || [];
+let combos = JSON.parse(localStorage.getItem('combos')) || [];
+let carrinho = [];
+let adminLogado = false;
+let itemImgTemp = '';
+let comboImgTemp = '';
+let fundoTemp = '';
+
+// Funções cliente
+function renderCardapio(){ const div=document.getElementById('cardapio'); div.innerHTML=''; cardapio.forEach((item,index)=>{const el=document.createElement('div'); el.className='item'; el.innerHTML=`<img src="${item.img}" alt="${item.nome}"><h4>${item.nome}</h4><p>${item.desc}</p><strong>R$ ${item.preco.toFixed(2)}</strong><br><button onclick="adicionarPedido(${index},'item')">Adicionar</button>`; div.appendChild(el);});}
+function renderCombos(){ const div=document.getElementById('combos'); div.innerHTML=''; combos.forEach((combo,index)=>{const el=document.createElement('div'); el.className='combo-item'; el.innerHTML=`<img src="${combo.img}" alt="${combo.nome}"><h4>${combo.nome}</h4><p>${combo.desc}</p><strong>R$ ${combo.preco.toFixed(2)}</strong><br><button onclick="adicionarPedido(${index},'combo')">Adicionar</button>`; div.appendChild(el);});}
+function adicionarPedido(index,tipo){ const item = tipo==='item'? cardapio[index]: combos[index]; const exist = carrinho.find(i=>i.nome===item.nome); if(exist) exist.quantidade++; else carrinho.push({...item,quantidade:1}); atualizarCarrinho(); if(!document.getElementById('carrinho').style.display) toggleCarrinho();}
+function toggleCarrinho(){ const c=document.getElementById('carrinho'); c.style.display=c.style.display==='flex'?'none':'flex'; atualizarCarrinho();}
+function atualizarCarrinho(){ const container=document.querySelector('#carrinho .itens-carrinho'); container.innerHTML=''; let total=0; carrinho.forEach(item=>{total+=item.preco*item.quantidade; const div=document.createElement('div'); div.className='item-carrinho'; div.innerHTML=`<img src="${item.img}" alt="${item.nome}"><div class="item-carrinho-details"><div>${item.nome}</div><div class="item-carrinho-controls"><button onclick="alterarQuantidade('${item.nome}',-1)">-</button>${item.quantidade}<button onclick="alterarQuantidade('${item.nome}',1)">+</button><button onclick="removerItem('${item.nome}')">❌</button></div></div><span>R$ ${(item.preco*item.quantidade).toFixed(2)}</span>`; container.appendChild(div);}); document.getElementById('total').innerText=total.toFixed(2);}
+function alterarQuantidade(nome,delta){ const item=carrinho.find(i=>i.nome===nome); if(item){ item.quantidade+=delta; if(item.quantidade<=0) removerItem(nome);} atualizarCarrinho();}
+function removerItem(nome){ carrinho=carrinho.filter(i=>i.nome!==nome); atualizarCarrinho();}
+function enviarPedido(){ if(carrinho.length===0){alert('Carrinho vazio!'); return;} let msg='Olá! Gostaria de fazer o pedido:%0A'; carrinho.forEach(item=>{msg+=`${item.quantidade} x ${item.nome} - R$ ${(item.preco*item.quantidade).toFixed(2)}%0A`;}); msg+=`Total: R$ ${document.getElementById('total').innerText}`; window.open(`https://wa.me/${telefone}?text=${msg}`,'_blank');}
+
+// ADMIN LOGIN
+function toggleAdminLogin(){ document.getElementById('admin-login').style.display=document.getElementById('admin-login').style.display==='block'?'none':'block'; }
+function loginAdmin(){ const senha = document.getElementById('admin-pass').value; if(senha==="1234"){ adminLogado=true; document.getElementById('admin-login').style.display='none'; document.getElementById('admin-section').style.display='block'; alert('Login bem-sucedido!'); atualizarAdmin(); carregarCores(); } else alert('Senha incorreta!');}
+
+// Funções Admin e CRUD
+function atualizarAdmin(){ 
+  const div=document.getElementById('cardapio-list'); div.innerHTML=''; 
+  cardapio.forEach((item,index)=>{const el=document.createElement('div'); el.className='item'; el.draggable=true; el.ondragstart=e=>{e.dataTransfer.setData("text/plain",index)}; el.ondragover=e=>e.preventDefault(); el.ondrop=e=>{e.preventDefault(); const fromIndex=e.dataTransfer.getData("text/plain"); reordenar(cardapio,fromIndex,index); atualizarAdmin(); renderCardapio();}; el.innerHTML=`<span class="drag-handle">☰</span><strong>${item.nome}</strong> - R$${item.preco.toFixed(2)}<br>${item.desc}<br><img src="${item.img}" width="100"><br><button onclick="editarItem(${index})">Editar</button> <button onclick="removerItemAdmin(${index})">Remover</button>`; div.appendChild(el);});
+  const cdiv=document.getElementById('combo-list'); cdiv.innerHTML=''; 
+  combos.forEach((combo,index)=>{const el=document.createElement('div'); el.className='combo-item'; el.draggable=true; el.ondragstart=e=>{e.dataTransfer.setData("text/plain",index)}; el.ondragover=e=>e.preventDefault(); el.ondrop=e=>{e.preventDefault(); const fromIndex=e.dataTransfer.getData("text/plain"); reordenar(combos,fromIndex,index); atualizarAdmin(); renderCombos();}; el.innerHTML=`<span class="drag-handle">☰</span><strong>${combo.nome}</strong> - R$${combo.preco.toFixed(2)}<br>${combo.desc}<br><img src="${combo.img}" width="100"><br><button onclick="editarCombo(${index})">Editar</button> <button onclick="removerComboAdmin(${index})">Remover</button>`; cdiv.appendChild(el);});
+}
+
+function reordenar(array,fromIndex,toIndex){fromIndex=parseInt(fromIndex);toIndex=parseInt(toIndex);const item=array.splice(fromIndex,1)[0]; array.splice(toIndex,0,item); salvarDados(); }
+function adicionarItem(){ const nome=document.getElementById('item-nome').value,desc=document.getElementById('item-descricao').value,preco=parseFloat(document.getElementById('item-preco').value),img=itemImgTemp; if(nome && desc && preco && img){cardapio.push({nome,desc,preco,img}); salvarDados(); atualizarAdmin(); renderCardapio(); alert('Item adicionado!');} else alert('Preencha todos os campos e faça upload da imagem!');}
+function adicionarCombo(){ const nome=document.getElementById('combo-nome').value,desc=document.getElementById('combo-descricao').value,preco=parseFloat(document.getElementById('combo-preco').value),img=comboImgTemp; if(nome && desc && preco && img){combos.push({nome,desc,preco,img}); salvarDados(); atualizarAdmin(); renderCombos(); alert('Combo adicionado!');} else alert('Preencha todos os campos e faça upload da imagem!');}
+function removerItemAdmin(index){ cardapio.splice(index,1); salvarDados(); atualizarAdmin(); renderCardapio();}
+function removerComboAdmin(index){ combos.splice(index,1); salvarDados(); atualizarAdmin(); renderCombos();}
+function editarItem(index){ const item=cardapio[index]; const novoNome=prompt('Nome:',item.nome); const novoDesc=prompt('Descrição:',item.desc); const novoPreco=parseFloat(prompt('Preço:',item.preco)); if(novoNome && novoDesc && novoPreco){ cardapio[index]={...item,nome:novoNome,desc:novoDesc,preco:novoPreco}; salvarDados(); atualizarAdmin(); renderCardapio();} }
+function editarCombo(index){ const combo=combos[index]; const novoNome=prompt('Nome:',combo.nome); const novoDesc=prompt('Descrição:',combo.desc); const novoPreco=parseFloat(prompt('Preço:',combo.preco)); if(novoNome && novoDesc && novoPreco){ combos[index]={...combo,nome:novoNome,desc:novoDesc,preco:novoPreco}; salvarDados(); atualizarAdmin(); renderCombos();} }
+
+// Upload de imagens
+function uploadItemImg(event){ const reader=new FileReader(); reader.onload=e=>{itemImgTemp=e.target.result}; reader.readAsDataURL(event.target.files[0]); }
+function uploadComboImg(event){ const reader=new FileReader(); reader.onload=e=>{comboImgTemp=e.target.result}; reader.readAsDataURL(event.target.files[0]); }
+function uploadFundo(event){ const reader=new FileReader(); reader.onload=e=>{fundoTemp=e.target.result; document.documentElement.style.setProperty('--fundo-site',`url('${fundoTemp}') no-repeat center center/cover`); salvarDados();}; reader.readAsDataURL(event.target.files[0]);}
+
+// Cores e personalização
+function atualizarCores(){ const principal=document.getElementById('cor-principal').value; const secundaria=document.getElementById('cor-secundaria').value; const fundo=document.getElementById('fundo-site').value || fundoTemp; document.documentElement.style.setProperty('--cor-principal',principal); document.documentElement.style.setProperty('--cor-secundaria',secundaria); if(fundo) document.documentElement.style.setProperty('--fundo-site',`url('${fundo}') no-repeat center center/cover`); salvarDados();}
+function carregarCores(){ const cores=JSON.parse(localStorage.getItem('cores')); if(cores){ document.documentElement.style.setProperty('--cor-principal',cores.principal); document.documentElement.style.setProperty('--cor-secundaria',cores.secundaria); document.documentElement.style.setProperty('--fundo-site',cores.fundo); document.getElementById('cor-principal').value=cores.principal; document.getElementById('cor-secundaria').value=cores.secundaria; document.getElementById('fundo-site').value=''; }}
+function salvarDados(){ localStorage.setItem('cardapio',JSON.stringify(cardapio)); localStorage.setItem('combos',JSON.stringify(combos)); localStorage.setItem('cores',JSON.stringify({principal:getComputedStyle(document.documentElement).getPropertyValue('--cor-principal').trim(),secundaria:getComputedStyle(document.documentElement).getPropertyValue('--cor-secundaria').trim(),fundo:getComputedStyle(document.documentElement).getPropertyValue('--fundo-site').trim()}));}
+
+// Exportar PDF
+function exportarPDF(){ const { jsPDF } = window.jspdf; const doc = new jsPDF(); let y=10; doc.setFontSize(16); doc.text("Cardápio de Espetinhos",10,y); y+=10; cardapio.forEach(item=>{ doc.setFontSize(12); doc.text(`${item.nome} - R$${item.preco.toFixed(2)}`,10,y); y+=7; doc.text(`${item.desc}`,10,y); y+=10; }); y+=5; doc.setFontSize(16); doc.text("Combos/Promoções",10,y); y+=10; combos.forEach(combo=>{ doc.setFontSize(12); doc.text(`${combo.nome} - R$${combo.preco.toFixed(2)}`,10,y); y+=7; doc.text(`${combo.desc}`,10,y); y+=10; }); doc.save("Cardapio_Combos_PolakoLanches.pdf");}
+
+// INIT
+renderCardapio(); renderCombos();
+</script>
+</body>
+</html>
+
